@@ -12,4 +12,4 @@ TODO: list THREE (3) made-up accounts. Do not use your real passwords.
 |---|---|
 | amoged37@gmail.com | AmForg2 |
 | expl0sive_kitt3n@gmail.com | CartM23 |
-| fosphobrus_7 | phoshphor_99 |
+| fosphobrus_7@gmail.com | phoshphor_99 |

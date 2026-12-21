@@ -8,4 +8,12 @@
  * Assessment: Practical Work 1
  * Academic Session: Session II : 2026/2027
  */
+
+function load_users(string $file): array
+{
+    if(!is_file($file)){
+        throw new \RuntimeException("Fail pengguna tiada: $file");
+    }
+    return require $file;
+}
 ?>

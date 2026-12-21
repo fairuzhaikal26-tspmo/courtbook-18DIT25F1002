@@ -1,4 +1,5 @@
 <?php
+namespace CourtBook;
 /*
  * Full Name: Fairuz Haikal bin Haffez
  * Student Reg. Number: 18DIT25F1002
