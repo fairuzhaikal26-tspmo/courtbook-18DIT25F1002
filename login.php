@@ -8,4 +8,8 @@
  * Assessment: Practical Work 1
  * Academic Session: Session II : 2026/2027
  */
+
+require_once 'includes/header.php';
+require_once 'includes/footer.php';
+require_once 'includes/config.php';
 ?>
