@@ -25,17 +25,18 @@ require_once 'includes/header.php';
 
 ?>
 <div class="container">
-    <?= isset($errormessages[$error]) ? alert($errormessages[$error]) : '' ?>
+    <?= isset($errormessages[$error]) ? alerted($errormessages[$error]) : '' ?>
     <form method="post" action="login.php">
         <label for="email" class="form-label">Email</label>
-        <input type="email" id="email" name="email" class="form-control mb-3">
+        <input type="email" id="email" name="email" class="form-control mb-3" required>
         <label for="password" class="form-label">Password</label>
-        <input type="text" id="password" name="password" class="form-control mb-3">
+        <input type="text" id="password" name="password" class="form-control mb-3" required>
         <div class="row">
             <div class="col-md-4">
                 <button class="btn btn-primary" type="submit">Submit</button>
             </div> 
         </div>
+    </form>
 </div>
 
 <?php
