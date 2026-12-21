@@ -8,17 +8,6 @@
  * Assessment: Practical Work 1
  * Academic Session: Session II : 2026/2027
  */
-$passwordAmoged = 'AmForg2';
-$passwordExplosive = 'CartM23';
-$passwordFoshphos = 'phoshphor_99';
-
-$hash = password_hash($passwordAmoged, PASSWORD_BCRYPT);
-$hash2 = password_hash($passwordExplosive, PASSWORD_BCRYPT);
-$hash3 = password_hash($passwordFoshphos, PASSWORD_BCRYPT);
-
-echo $hash . '<br>';
-echo $hash2 . '<br>';
-echo $hash3;
 
 return[
     'amoged37@gmail.com' => [

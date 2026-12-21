@@ -9,7 +9,35 @@
  * Academic Session: Session II : 2026/2027
  */
 
-require_once 'includes/header.php';
-require_once 'includes/footer.php';
+use function Courtbook\alerted;
 require_once 'includes/config.php';
+
+$errormessages = [
+    'invalid' => 'E-mel atau kata laluan salah.',
+    'login' => 'Sila log masuk dahulu.',
+    'timeout' => 'Sesi telah tamat. Silar log masuk semula.',
+    'system' => 'Ralat sistem. Sila cuba sebentar lagi.',
+];
+
+$error = (string) filter_input(INPUT_GET, 'error');
+
+require_once 'includes/header.php';
+
+?>
+<div class="container">
+    <?= isset($errormessages[$error]) ? alert($errormessages[$error]) : '' ?>
+    <form method="post" action="login.php">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" id="email" name="email" class="form-control mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input type="text" id="password" name="password" class="form-control mb-3">
+        <div class="row">
+            <div class="col-md-4">
+                <button class="btn btn-primary" type="submit">Submit</button>
+            </div> 
+        </div>
+</div>
+
+<?php
+require_once 'includes/footer.php';
 ?>

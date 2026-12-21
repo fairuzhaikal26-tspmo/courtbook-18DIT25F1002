@@ -16,4 +16,14 @@ function load_users(string $file): array
     }
     return require $file;
 }
+
+function escape(?string $text): string
+{
+    return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8');
+}
+
+function alerted(string $message, string $type = 'danger'): string
+{
+    return '<div class="alert alert-' . escape($type) . '">' . escape($message) . '</div>';
+}
 ?>
