@@ -15,6 +15,7 @@ require_once 'includes/config.php';
 $courts = require __DIR__ . '/data/courts.php';
 ?>
 <div class="container">
+    
     <table class="table table-striped table-hover caption-top">
         <caption>List of court</caption>
         <thead class="table-info">
