@@ -11,7 +11,7 @@
 namespace Courtbook_auth;
 
 // Main use, to authenticate user
-const TIMEOUT = 15; // This is set to 15 seconds for testing reasons
+const TIMEOUT = 600; // After 10 minutes, timeout
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
 require_once __DIR__ . '/config.php';
