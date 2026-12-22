@@ -9,11 +9,14 @@
  * Academic Session: Session II : 2026/2027
  */
 use function Courtbook_Conf\escape;
+use function Courtbook_auth\require_login;
 require_once 'includes/header.php';
 require_once 'includes/footer.php';
 require_once 'includes/config.php';
+require_once 'includes/auth.php';
 $courts = require __DIR__ . '/data/courts.php';
 
+require_login();
 ?>
 <div class="container">
     <?php

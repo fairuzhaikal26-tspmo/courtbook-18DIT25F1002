@@ -9,6 +9,7 @@
  * Academic Session: Session II : 2026/2027
  */
 session_start();
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -31,7 +32,7 @@ session_start();
                 echo "<a class=\"link-light\" href=\"cart.php\">Cart</a>";
                 echo "<a class=\"link-light\" href=\"logout.php\">Log out</a>";
              };
-             if($_SESSION['authenticated'] === false){
+             if(isset($_SESSION['authenticated']) === false){
                 echo "<a class=\"link-light\" href=\"login.php\">Log in</a>";
              }
              ?>

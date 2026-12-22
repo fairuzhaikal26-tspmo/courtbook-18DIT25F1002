@@ -27,4 +27,6 @@ function alerted(string $message, string $type = 'danger'): string
 {
     return '<div class="alert alert-' . escape($type) . '">' . escape($message) . '</div>';
 }
+
+
 ?>
