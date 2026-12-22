@@ -8,7 +8,7 @@
  * Assessment: Practical Work 1
  * Academic Session: Session II : 2026/2027
  */
-namespace Courtbook;
+namespace Courtbook_Conf;
 
 function load_users(string $file): array
 {

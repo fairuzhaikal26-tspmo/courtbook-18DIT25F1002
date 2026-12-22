@@ -8,14 +8,19 @@
  * Assessment: Practical Work 1
  * Academic Session: Session II : 2026/2027
  */
-
+use function Courtbook_Conf\escape;
 require_once 'includes/header.php';
 require_once 'includes/footer.php';
 require_once 'includes/config.php';
 $courts = require __DIR__ . '/data/courts.php';
+
 ?>
 <div class="container">
-    
+    <?php
+    if (isset($_SESSION['name'])) {
+        echo '<div class="alert alert-success">Logged in as : ' . escape($_SESSION['name']) . '</div>';
+    }
+    ?>
     <table class="table table-striped table-hover caption-top">
         <caption>List of court</caption>
         <thead class="table-info">

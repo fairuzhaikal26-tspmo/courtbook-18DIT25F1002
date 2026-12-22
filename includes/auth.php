@@ -10,7 +10,27 @@
  */
 
 // Main use, to authenticate user
-use function Courtbook\load_users;
+const TIMEOUT = 15; // This is 15 minutes in seconds. 60 * 15 = 900
+date_default_timezone_set('Asia/Kuala_Lumpur');
+
+use function Courtbook_conf\load_users;
+// Secure session cookie creation
+session_set_cookie_params([
+    'httponly' => true,
+    'samesite' => 'Lax',
+    'secure' => !empty($_SERVER['HTTPS']), // Will activate with HTTPS
+]);
+session_start();
+
+/** Ends the session */
+function end_session(): void
+{
+    session_unset();
+    setcookie(session_name(), '', time() - 3600, '/'); //Delete the existing cookie
+    session_destroy();
+}
+
+
 
 require_once 'config.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -36,7 +56,32 @@ if ($user && password_verify($password, $user['hash'])) {
     $_SESSION['authenticated'] = true;
     $_SESSION['name'] = $user['name'];
     $_SESSION['last_activity'] = time();
-    header('Location: dashboard.php');
+
+    
+    header('Location: ../../index.php');
     exit;
-}header('Location: ../../login.php?error=invalid');
+}else{
+    header('Location: ../../login.php?error=credential');
+    end_session();
+    exit;
+}
+
+
+
+
+function require_login(): void
+{
+    if(($_SESSION['authenticated'] ?? false) !== true){
+        header('Location:  ../../login.php?error=login');
+        exit;
+    }
+    if(time() - $_SESSION['last_activity'] > TIMEOUT){
+        header('Location:  ../../login.php?error=timeout');
+        end_session();
+        exit;
+    }
+    $_SESSION['last_activity'] = time();
+
+}
+
 ?>

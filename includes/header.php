@@ -8,6 +8,7 @@
  * Assessment: Practical Work 1
  * Academic Session: Session II : 2026/2027
  */
+session_start();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -24,10 +25,18 @@
         <a class="navbar-brand" href="index.php">CourtBook</a>
         <div class="d-flex gap-3">
             <!-- TODO: show Book, Cart and Log out only to users who have logged in -->
-            <a class="link-light" href="booking_form.php">Book</a>
-            <a class="link-light" href="cart.php">Cart</a>
-            <a class="link-light" href="logout.php">Log out</a>
-            <a class="link-light" href="login.php">Log in</a>
+             <?php
+             if(isset($_SESSION['authenticated']) && $_SESSION['authenticated'] === true){
+                echo "<a class=\"link-light\" href=\"booking_form.php\">Book</a>";
+                echo "<a class=\"link-light\" href=\"cart.php\">Cart</a>";
+                echo "<a class=\"link-light\" href=\"logout.php\">Log out</a>";
+             };
+             if($_SESSION['authenticated'] === false){
+                echo "<a class=\"link-light\" href=\"login.php\">Log in</a>";
+             }
+             ?>
+            
+            
         </div>
     </div>
 </nav>
