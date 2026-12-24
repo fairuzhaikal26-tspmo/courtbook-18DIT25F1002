@@ -1,5 +1,4 @@
 <?php
-namespace CourtBook;
 /*
  * Full Name: Fairuz Haikal bin Haffez
  * Student Reg. Number: 18DIT25F1002
@@ -11,6 +10,7 @@ namespace CourtBook;
  */
 
 namespace FeeCalc;
+date_default_timezone_set('Asia/Kuala_Lumpur');
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -20,7 +20,7 @@ if (!isset($_SESSION['bookings'])) {
     $_SESSION['bookings'] = [];
 }
 
-function calculateBookingFee(string $courtId, string $startTime, int $hours): array {
+function calculateBookingFee(string $courtId, int $startTime, int $hours): array {
     $rates = [
         'C01' => ['normal' => 11.00, 'peak' => 15.00],
         'C02' => ['normal' => 12.00, 'peak' => 16.00],
@@ -37,7 +37,7 @@ function calculateBookingFee(string $courtId, string $startTime, int $hours): ar
     $peakRate   = $rates[$courtId]['peak'];
 
     $calculatedFee = 0.00;
-    $startTimeInt  = (int) $startTime;
+    $startTimeInt  = $startTime;
     $hoursPassed   = 0;
 
     for ($i = 0; $i < $hours; $i++) {
@@ -64,53 +64,108 @@ function calculateBookingFee(string $courtId, string $startTime, int $hours): ar
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $courtId = strtoupper(trim($_POST['court'] ?? ''));
-    $date    = trim($_POST['date'] ?? '');
-    $start   = trim($_POST['start'] ?? '');
-    $hours   = (int) ($_POST['hours'] ?? 0);
+    // raw strings using filter_input()
+    $rawCourt = (string) filter_input(INPUT_POST, 'court');
+    $rawDate  = (string) filter_input(INPUT_POST, 'date');
+    $rawStart = (string) filter_input(INPUT_POST, 'start');
+    $rawHours = (string) filter_input(INPUT_POST, 'hours');
 
-    if ($courtId === '' || $date === '' || $start === '' || $hours <= 0) {
-        header('Location: ../../booking_form.php?err=error');
-        exit;
+    $courtId = strtoupper(trim($rawCourt));
+    $date    = trim($rawDate);
+
+    // Validate startTime and hours
+    $start = filter_input(INPUT_POST, 'start', FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 8, 'max_range' => 22]
+    ]);
+
+    $hours = filter_input(INPUT_POST, 'hours', FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => 4]
+    ]);
+
+    $errors = [];
+
+    // Validate Court ID
+    $validCourts = ['C01', 'C02', 'C03', 'C04', 'C05'];
+    if ($courtId === '') {
+        $errors[] = 'Court ID is required.';
+    } elseif (!in_array($courtId, $validCourts, true)) {
+        $errors[] = "Invalid Court ID ('$courtId'). Must be C01 to C05.";
     }
 
-    try {
-        $fees = calculateBookingFee($courtId, $start, $hours);
+    // Validate Date (HTML <input type="date"> submits Y-m-d; convert to d-m-Y after)
+    $today   = date('Y-m-d');
+    $dateObj = \DateTime::createFromFormat('Y-m-d', $date);
 
-        $_SESSION['bookings'][] = [
-            'court_id'       => $courtId,
-            'date_book'      => $date,
-            'time_book'      => (int) $start,
-            'hours_book'     => $hours,
-            'normal_ratefee' => $fees['normal_rate'],
-            'peak_ratefee'   => $fees['peak_rate'],
-            'total_fee'      => $fees['total_fee']
-        ];
+    if ($date === '') {
+        $errors[] = 'Booking date is required.';
+    } elseif (!$dateObj || $dateObj->format('Y-m-d') !== $date) {
+        $errors[] = 'Invalid date format.';
+    } elseif ($date < $today) {
+        $badDateDisplay = $dateObj->format('d-m-Y');
+        $errors[] = "Booking date ('$badDateDisplay') cannot be in the past.";
+    }
 
-        $prevBooking = [
+    // Validate Start Time result
+    if (trim($rawStart) === '') {
+        $errors[] = 'Start time is required.';
+    } elseif ($start === false || $start === null) {
+        $errors[] = "Invalid start time ('" . trim($rawStart) . "'). Must be between 8 and 22.";
+    }
+
+    // Validate Hours result 
+    if (trim($rawHours) === '') {
+        $errors[] = 'Number of hours is required.';
+    } elseif ($hours === false || $hours === null) {
+        $errors[] = "Invalid hours ('" . trim($rawHours) . "'). Must be between 1 and 4.";
+    }
+
+    // Redirect back with error messages
+    // also the old input if validation failed
+    if (!empty($errors)) {
+        $_SESSION['form_errors'] = $errors;
+        $_SESSION['old_input']   = [
             'court' => $courtId,
             'date'  => $date,
-            'start' => $start,
-            'hours' => $hours
+            'start' => trim($rawStart),
+            'hours' => trim($rawHours)
         ];
 
-        setcookie('preferred_court',json_encode($prevBooking),[
-            'expires'  => time() + (86400 * 30), // This sets the cookie to 30 days
-            'path'     => '/',                   
-            'secure'   => false,                 
-            'httponly' => true,                 
-            'samesite' => 'Lax'                  
-        ]
-        );
-
-        header('Location: ../../booking_form.php?state=success');
-        exit;
-
-    } catch (\Exception $e) {
-        header('Location: ../../booking_form.php?err=error');
+        header('Location: ../../booking_form.php');
         exit;
     }
+
+    // Format valid date to d-m-Y for session & cookie!!
+    $formattedDate = $dateObj->format('d-m-Y');
+
+    // Calculate fees and store in session
+    $fees = calculateBookingFee($courtId, $start, $hours);
+
+    $_SESSION['bookings'][] = [
+        'court_id'       => $courtId,
+        'date_book'      => $formattedDate,
+        'time_book'      => $start,
+        'hours_book'     => $hours,
+        'normal_ratefee' => $fees['normal_rate'],
+        'peak_ratefee'   => $fees['peak_rate'],
+        'total_fee'      => $fees['total_fee']
+    ];
+
+    $prevBooking = [
+        'court' => $courtId,
+        'date'  => $formattedDate,
+        'start' => $start,
+        'hours' => $hours
+    ];
+
+    setcookie('preferred_court', json_encode($prevBooking), [
+        'expires'  => time() + (86400 * 30),
+        'path'     => '/',
+        'secure'   => false,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+
+    header('Location: ../../booking_form.php?state=success');
+    exit;
 }
-
-
 ?>
