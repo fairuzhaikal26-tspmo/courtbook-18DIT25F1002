@@ -10,16 +10,18 @@
  */
 
 use function Courtbook_Conf\alerted;
+require_once 'includes/header.php';
 require_once 'includes/config.php';
 $messages = [
-    'credential' => 'Incorrect credential or left empty!',
+    'credential' => 'Incorrect credential or left empty! You have ' . $_SESSION['attemptsleft'] . ' attempts!',
     'login' => 'Please log-in first!',
     'timeout' => 'Session timeout!',
-    'logout' => 'Logged out!'
+    'logout' => 'Logged out!',
+    'lockout' => 'Too many failed attempts. Please try again in' . $_SESSION['remainings'] . 'minute(s).',
+    'lockoutstart' => 'Maximum attempts reached. You are blocked for 5 minutes.'
 ];
 
 $error = (string) filter_input(INPUT_GET, 'error');
-require_once 'includes/header.php';
 
 ?>
 

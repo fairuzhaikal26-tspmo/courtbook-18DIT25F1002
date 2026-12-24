@@ -12,6 +12,8 @@ namespace Courtbook_auth;
 
 // Main use, to authenticate user
 const TIMEOUT = 600; // After 10 minutes, timeout
+$maxiAttempts = 3; //Maximum 3 tries
+$lockoutTime = 300;
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
 require_once __DIR__ . '/config.php';
@@ -27,6 +29,9 @@ session_set_cookie_params([
     session_start();
 }
 
+$_SESSION['login_attempts'] ??= 0;
+$_SESSION['attemptsleft'] ??= $maxiAttempts;
+$_SESSION['remainings'] ??= 0;
 
 // The Helper Functions
 function end_session(): void
@@ -55,10 +60,22 @@ function require_login(): void
 
 // Login Submission Handler (Only runs when a form posts to this file)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'])) {
+
+    if (isset($_SESSION['lockout_until']) && time() < $_SESSION['lockout_until']) {
+        $_SESSION['remaining'] = ceil(($_SESSION['lockout_until'] - time()) / 60);
+        header('Location: /login.php?error=lockout');
+    } elseif (isset($_SESSION['lockout_until']) && time() >= $_SESSION['lockout_until']) {
+        // Reset once the 5 minutes have passed
+        unset($_SESSION['lockout_until']);
+        $_SESSION['login_attempts'] = 0;
+    }
+
     
     // If already logged in, redirect
     if (($_SESSION['authenticated'] ?? false) === true) {
         header('Location: /index.php');
+        $_SESSION['login_attempts'] = 0;
+        unset($_SESSION['lockout_until']);
         exit;
     }
 
@@ -80,12 +97,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && basename(__FILE__) === basename($_S
         $_SESSION['authenticated'] = true;
         $_SESSION['name'] = $user['name'];
         $_SESSION['last_activity'] = time();
-
+        $_SESSION['login_attempts'] = 0;
+        unset($_SESSION['lockout_until']);
         header('Location: /index.php');
         exit;
     } else {
+         $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
+
+         if ($_SESSION['login_attempts'] >= $maxiAttempts) {
+            $_SESSION['lockout_until'] = time() + $lockoutTime;
+            header('Location: /login.php?error=lockoutstart');
+            exit();
+         }else{
+            $_SESSION['attemptsleft'] = $maxiAttempts - $_SESSION['login_attempts'];
+            header('Location: /login.php?error=credential');
+            exit();
+         }
         end_session();
-        header('Location: /login.php?error=credential');
         exit;
     }
 }

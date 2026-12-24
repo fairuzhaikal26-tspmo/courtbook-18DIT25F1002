@@ -66,7 +66,7 @@ function calculateBookingFee(string $courtId, string $startTime, int $hours): fl
     //After for loop is finished, the program will check the amount of hours again for discounted price calculation.
     // If a user book a court for 3 hours starting at 20:00, the fee will only account for the hours passed before 22:00. In this case, end time would be 23:00 but it only calculate the fee for the 2 hours which they will not get a discount on.
     // Previous version used $hours to check for discount calculation which can still apply discount to the fee for above scenario. This is why there's $hoursPassed now.
-    //
+    // END EXPLANATION
     for($i = 0; $i<$hours; $i++){
         if($startTimeInt > 17 && $startTimeInt <= 22){
             $calculatedFee = $peakRate + $calculatedFee;
@@ -83,9 +83,11 @@ function calculateBookingFee(string $courtId, string $startTime, int $hours): fl
     if($hoursPassed >= 3){
         $discount = $calculatedFee * 0.10;
         $discountedFee = $calculatedFee - $discount; 
-        
+        return floatval($discountedFee);
+    }else{
+        return floatval($calculatedFee);
     }
-    return floatval($discountedFee);
+    
     
 }
 ?>
