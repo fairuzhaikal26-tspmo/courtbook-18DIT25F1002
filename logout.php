@@ -13,5 +13,5 @@ require_once 'includes/auth.php';
 
 
 end_session();
-header("Location:login.php");
+header("Location:login.php?error=logout");
 exit;

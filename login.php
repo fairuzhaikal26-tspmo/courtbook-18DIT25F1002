@@ -12,7 +12,7 @@
 use function Courtbook_Conf\alerted;
 require_once 'includes/config.php';
 $messages = [
-    'credential' => 'Left empty or no credential!',
+    'credential' => 'Incorrect credential or left empty!',
     'login' => 'Please log-in first!',
     'timeout' => 'Session timeout!',
     'logout' => 'Logged out!'
