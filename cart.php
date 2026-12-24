@@ -10,10 +10,28 @@
  */
 use function Courtbook_Conf\escape;
 
+require_once 'includes/config.php';
+
+// This one checks for the delete button post
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_row'])) {
+    $index = (int) $_POST['delete_row'];
+
+    if (isset($_SESSION['bookings'][$index])) {
+        unset($_SESSION['bookings'][$index]);
+        
+        // this re-index the array values
+        $_SESSION['bookings'] = array_values($_SESSION['bookings']);
+    }
+
+    // This one refresh the page
+    header('Location: cart.php');
+    exit;
+}
+
 require_once 'includes/header.php';
 
-require_once 'includes/config.php';
 ?>
+<h5 class="mt-5">Booking list </h5>
 <table class="table table-striped table-hover caption-top">
         <thead class="table-info">
             <tr>
@@ -41,13 +59,50 @@ require_once 'includes/config.php';
                     <td><?= escape($booklist['total_fee'])?></td>
                     <td>
                         <form method="POST" action="cart.php">
-                            <input type="hidden" name="delete_index" value="<?= (int) $index ?>">
+                            <input type="hidden" name="delete_row" value="<?= (int) $index ?>">
                             <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                         </form>
                     </td>
                 </tr>
             <?php endforeach; ?>
+            <?php else: ?>
+                <tr>
+                <td colspan="8">No bookings in cart yet.</td>
+            </tr>
             <?php endif; ?>  
         </tbody>
     </table>
+    <?php
+// Unpack the cookie if it exists
+$prefCourt = isset($_COOKIE['preferred_court']) 
+    ? json_decode($_COOKIE['preferred_court'], true) 
+    : null;
+?>
+
+<h5 class="mt-5">Preferred court</h5>
+<table class="table table-striped table-hover caption-top">
+    <thead class="table-secondary">
+        <tr>
+            <th class="col">ID</th>
+            <th class="col">Date</th>
+            <th class="col">Time</th>
+            <th class="col">Hours</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php if (!empty($prefCourt) && is_array($prefCourt)): ?>
+            <tr>
+                <td><?= escape($prefCourt['court'] ?? '') ?></td>
+                <td><?= escape($prefCourt['date'] ?? '') ?></td>
+                <td><?= escape($prefCourt['start'] ?? '') ?></td>
+                <td><?= escape($prefCourt['hours'] ?? '') ?></td>
+            </tr>
+        <?php else: ?>
+            <tr>
+                <td colspan="4">No recent booking cookie found.</td>
+            </tr>
+        <?php endif; ?>
+    </tbody>
+</table>
+
 <?php require_once 'includes/footer.php'; ?>

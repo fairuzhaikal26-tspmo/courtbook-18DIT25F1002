@@ -87,6 +87,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'total_fee'      => $fees['total_fee']
         ];
 
+        $prevBooking = [
+            'court' => $courtId,
+            'date'  => $date,
+            'start' => $start,
+            'hours' => $hours
+        ];
+
+        setcookie('preferred_court',json_encode($prevBooking),[
+            'expires'  => time() + (86400 * 30), // This sets the cookie to 30 days
+            'path'     => '/',                   
+            'secure'   => false,                 
+            'httponly' => true,                 
+            'samesite' => 'Lax'                  
+        ]
+        );
+
         header('Location: ../../booking_form.php?state=success');
         exit;
 
