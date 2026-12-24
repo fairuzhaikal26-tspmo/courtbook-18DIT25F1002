@@ -12,6 +12,11 @@
 use function Courtbook_Conf\alerted;
 require_once 'includes/header.php';
 require_once 'includes/config.php';
+
+$_SESSION['login_attempts'] ??= 0;
+$_SESSION['attemptsleft'] ??= $maxiAttempts;
+$_SESSION['remaining'] ??= 0;
+
 $messages = [
     'credential' => 'Incorrect credential or left empty! You have ' . $_SESSION['attemptsleft'] . ' attempts!',
     'login' => 'Please log-in first!',

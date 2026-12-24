@@ -38,11 +38,11 @@ require_login();
         <tbody>
             <?php foreach ($courts as $id => $court): ?>
                 <tr>
-                    <td><?php echo "{$court['id']}"?></td>
-                    <td><?php echo "{$court['name']}"?></td>
-                    <td><?php echo "{$court['type']}"?></td>
-                    <td><?php echo "{$court['normalRate']}"?></td>
-                    <td><?php echo "{$court['peakRate']}"?></td>
+                    <td><?= escape($court['id'])?></td>
+                    <td><?= escape($court['name'])?></td>
+                    <td><?= escape($court['type'])?></td>
+                    <td><?= escape($court['normalRate'])?></td>
+                    <td><?= escape($court['peakRate'])?></td>
                 </tr>
             <?php endforeach; ?> 
         </tbody>

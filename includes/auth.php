@@ -29,9 +29,7 @@ session_set_cookie_params([
     session_start();
 }
 
-$_SESSION['login_attempts'] ??= 0;
-$_SESSION['attemptsleft'] ??= $maxiAttempts;
-$_SESSION['remaining'] ??= 0;
+
 
 // The Helper Functions
 function end_session(): void
