@@ -11,7 +11,7 @@
 namespace Courtbook_auth;
 
 // Main use, to authenticate user
-const TIMEOUT = 600; // After 10 minutes, timeout
+const TIMEOUT = 2; // After 10 minutes, timeout
 $maxiAttempts = 3; //Maximum 3 tries
 $lockoutTime = 300;
 date_default_timezone_set('Asia/Kuala_Lumpur');
