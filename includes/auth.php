@@ -31,7 +31,7 @@ session_set_cookie_params([
 
 $_SESSION['login_attempts'] ??= 0;
 $_SESSION['attemptsleft'] ??= $maxiAttempts;
-$_SESSION['remainings'] ??= 0;
+$_SESSION['remaining'] ??= 0;
 
 // The Helper Functions
 function end_session(): void
@@ -61,13 +61,17 @@ function require_login(): void
 // Login Submission Handler (Only runs when a form posts to this file)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'])) {
 
-    if (isset($_SESSION['lockout_until']) && time() < $_SESSION['lockout_until']) {
-        $_SESSION['remaining'] = ceil(($_SESSION['lockout_until'] - time()) / 60);
-        header('Location: /login.php?error=lockout');
-    } elseif (isset($_SESSION['lockout_until']) && time() >= $_SESSION['lockout_until']) {
-        // Reset once the 5 minutes have passed
-        unset($_SESSION['lockout_until']);
-        $_SESSION['login_attempts'] = 0;
+    if (isset($_SESSION['lockout_until'])) {
+        if (time() < $_SESSION['lockout_until']) {
+            $_SESSION['remaining'] = ceil(($_SESSION['lockout_until'] - time()) / 60);
+            header('Location: /login.php?error=lockout');
+            exit;
+        } else {
+            // Timer expired: clear lockout and let the script continue to verify login
+            unset($_SESSION['lockout_until']);
+            $_SESSION['login_attempts'] = 0;
+            $_SESSION['attemptsleft'] = $maxiAttempts;
+        }
     }
 
     
@@ -102,19 +106,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && basename(__FILE__) === basename($_S
         header('Location: /index.php');
         exit;
     } else {
-         $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
+       $_SESSION['login_attempts']++;
 
-         if ($_SESSION['login_attempts'] >= $maxiAttempts) {
+        if ($_SESSION['login_attempts'] >= $maxiAttempts) {
             $_SESSION['lockout_until'] = time() + $lockoutTime;
+            $_SESSION['remaining'] = ceil($lockoutTime / 60);
             header('Location: /login.php?error=lockoutstart');
-            exit();
-         }else{
+            exit;
+        } else {
             $_SESSION['attemptsleft'] = $maxiAttempts - $_SESSION['login_attempts'];
             header('Location: /login.php?error=credential');
-            exit();
-         }
-        end_session();
-        exit;
-    }
+            exit;
+        }
+    } 
 }
 ?>

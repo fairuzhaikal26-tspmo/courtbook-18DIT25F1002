@@ -17,8 +17,8 @@ $messages = [
     'login' => 'Please log-in first!',
     'timeout' => 'Session timeout!',
     'logout' => 'Logged out!',
-    'lockout' => 'Too many failed attempts. Please try again in' . $_SESSION['remainings'] . 'minute(s).',
-    'lockoutstart' => 'Maximum attempts reached. You are blocked for 5 minutes.'
+    'lockout' => 'Too many failed attempts. Please try again in ' . $_SESSION['remaining'] . ' minute(s).',
+    'lockoutstart' => 'Maximum attempts reached. You are blocked for 5 minute(s).'
 ];
 
 $error = (string) filter_input(INPUT_GET, 'error');
