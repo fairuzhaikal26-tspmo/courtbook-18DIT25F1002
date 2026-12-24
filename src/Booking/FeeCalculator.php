@@ -21,6 +21,7 @@ function calculateBookingFee(string $courtId, string $startTime, int $hours): fl
     $startTimeInt = (int) $startTime;
     $peakRate = 0.00;
     $normalRate = 0.00;
+    $hoursPassed = 0;
 
     /** Check if the Court ID is valid first */
     try{
@@ -63,21 +64,23 @@ function calculateBookingFee(string $courtId, string $startTime, int $hours): fl
     //When a user book a court starting at 16:00 for 3 hours. The end time would be 19:00
     //Each iteration would increase the startTime by 1 so it could be used to get a more accurate fee
     //After for loop is finished, the program will check the amount of hours again for discounted price calculation.
-    // If a user book a court for 3 hours starting at 20:00, the fee will only account for the hours passed before 22:00. In this case, end time would be 23:00 but it only counts for 2 hours.
-
+    // If a user book a court for 3 hours starting at 20:00, the fee will only account for the hours passed before 22:00. In this case, end time would be 23:00 but it only calculate the fee for the 2 hours which they will not get a discount on.
+    // Previous version used $hours to check for discount calculation which can still apply discount to the fee for above scenario. This is why there's $hoursPassed now.
     //
     for($i = 0; $i<$hours; $i++){
         if($startTimeInt > 17 && $startTimeInt <= 22){
             $calculatedFee = $peakRate + $calculatedFee;
             $startTimeInt = $startTimeInt + 1; 
+            $hoursPassed = $hoursPassed + 1;
         }elseif($startTimeInt > 22){
             break;
         }else{
             $calculatedFee = $normalRate + $calculatedFee;
             $startTimeInt = $startTimeInt + 1;  
+            $hoursPassed = $hoursPassed + 1;
         }
     }
-    if($hours >= 3){
+    if($hoursPassed >= 3){
         $discount = $calculatedFee * 0.10;
         $discountedFee = $calculatedFee - $discount; 
         
