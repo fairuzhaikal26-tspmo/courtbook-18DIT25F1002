@@ -11,6 +11,7 @@
 use function Courtbook_Conf\escape;
 
 require_once 'includes/config.php';
+require_once 'includes/header.php';
 
 // This one checks for the delete button post
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_row'])) {
@@ -28,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_row'])) {
     exit;
 }
 
-require_once 'includes/header.php';
+
 
 ?>
 <h5 class="mt-5">Booking list </h5>
